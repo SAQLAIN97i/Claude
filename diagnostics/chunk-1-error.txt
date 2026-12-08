@@ -13,65 +13,10 @@ Bundling 100%
 Getting compositions
 ⚡️ Cached bundle. Subsequent renders will be faster.
 Getting compositions
-[90mComposition          BridgeShort[39m
-[90mCodec                h264[39m
-[90mOutput               out/chunk_1.mp4[39m
-[90mConcurrency          2x[39m
-Rendered 0/1013
-[40m http://localhost:3000/public/bridge/kenney/tree_oak.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_default.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_detailed.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_fat.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_cone.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree-high-round.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/plant_bushLarge.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/plant_bushDetailed.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/plant_bush.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/hedge.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/flower_redA.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/flower_yellowA.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/flower_purpleA.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/grass.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/grass_large.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/lily_large.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/lantern.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/cart.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/stall-red.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/stall-green.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/stall-bench.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/banner-red.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/banner-green.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/windmill.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/canoe.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_oak.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_default.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_detailed.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_fat.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree_cone.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree-high-round.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/tree.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/plant_bushLarge.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/plant_bushDetailed.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/plant_bush.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/hedge.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/flower_redA.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/flower_yellowA.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/flower_purpleA.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/grass_large.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/grass.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/lily_large.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/lantern.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/cart.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/stall-red.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/stall-green.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/stall-bench.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/banner-red.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/banner-green.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/windmill.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[40m http://localhost:3000/public/bridge/kenney/canoe.glb [49m [31mFailed to load resource: the server responded with a status of 404 (Not Found)[39m
-[33mTried to get delayRender() handles for timeout, but could not do so because of[39m [33mProtocolError: Protocol error (Runtime.callFunctionOn): Target closed. https://www.remotion.dev/docs/target-closed[39m
 
-[31mError: Timeout (30000ms) exceeded rendering the component initially. [39m
-[31m    at /home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/seek-to-frame.js:86:28[39m
+[31mError: Codec error: You are trying to render a video with a H264 codec that has a width of 1439.964px, which is an uneven number. The H264 codec does only support dimensions that are evenly divisible by two. You have used the "scale" option which might be the reason for the problem: The original width is 1080 and the scale is 1.3333x, which was multiplied to get the actual width.[39m
+[31m    at Object.validateEvenDimensionsWithCodec (/home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/validate-even-dimensions-with-codec.js:28:15)[39m
+[31m    at renderVideoFlow (/home/runner/work/Claude/Claude/node_modules/@remotion/cli/dist/render-flows/render.js:209:32)[39m
 [31m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
+[31m    at async render (/home/runner/work/Claude/Claude/node_modules/@remotion/cli/dist/render.js:104:5)[39m
+[31m    at async cli (/home/runner/work/Claude/Claude/node_modules/@remotion/cli/dist/index.js:94:13)[39m
