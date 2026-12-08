@@ -60,7 +60,14 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default (inputProps post.grain): the reference measures no grain and it quadruples the file size
   }), [camera, scene]);
-  useEffect(() => () => fx.ink.dispose(), [fx]);
+  // Dispose whatever the passes expose. InkPass.dispose is not reliably present when Remotion
+  // tears a tab down mid-render (chunk 4 of run 48105442645 died on exactly that), so guard it.
+  useEffect(() => () => {
+    for (const pass of Object.values(fx as Record<string, unknown>)) {
+      const p = pass as { dispose?: () => void } | null;
+      try { p?.dispose?.(); } catch { /* the page is going away */ }
+    }
+  }, [fx]);
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
