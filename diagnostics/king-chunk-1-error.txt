@@ -1,0 +1,31 @@
+Bundling 6%
+Bundling 24%
+Bundling 38%
+Bundling 44%
+Bundling 51%
+Bundling 65%
+Bundling 71%
+Bundling 76%
+Bundling 81%
+Bundling 87%
+Bundling 92%
+Bundling 98%
+Bundling 100%
+Getting compositions
+⚡️ Cached bundle. Subsequent renders will be faster.
+[90mComposition          KingShort[39m
+[90mCodec                h264[39m
+[90mOutput               out/chunk_1.mp4[39m
+[90mConcurrency          2x[39m
+
+[31mTypeError: The "height" prop passed to `stitchFramesToVideo()` must be an integer, but is 2559.9359999999997.[39m
+[31m    at validateDimension (/home/runner/work/Claude/Claude/node_modules/remotion/dist/cjs/validation/validate-dimensions.js:15:15)[39m
+[31m    at prespawnFfmpeg (/home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/prespawn-ffmpeg.js:15:38)[39m
+[31m    at createPrestitcherIfNecessary (/home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/render-media.js:225:64)[39m
+[31m    at /home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/render-media.js:296:25[39m
+[31m    at new Promise (<anonymous>)[39m
+[31m    at internalRenderMediaRaw (/home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/render-media.js:295:23)[39m
+[31m    at Object.internalRenderMedia (/home/runner/work/Claude/Claude/node_modules/@remotion/renderer/dist/wrap-with-error-handling.js:8:26)[39m
+[31m    at renderVideoFlow (/home/runner/work/Claude/Claude/node_modules/@remotion/cli/dist/render-flows/render.js:396:64)[39m
+[31m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
+[31m    at async render (/home/runner/work/Claude/Claude/node_modules/@remotion/cli/dist/render.js:122:5)[39m
