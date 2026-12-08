@@ -101,7 +101,7 @@ jobs:
           if [ "$QUALITY" = "full" ]; then SCALE=1.3333; CRF=16; else SCALE=0.5; CRF=24; fi
           echo "chunk $I: frames $START-$END at scale $SCALE"
           mkdir -p out
-          npx remotion render src/index.ts "$COMP_ID" "out/chunk_$I.mp4" --codec h264 --crf "$CRF" --scale "$SCALE" --concurrency 2 --frames "$START-$END" 2>&1 | tee -a render.log
+          npx remotion render src/index.ts "$COMP_ID" "out/chunk_$I.mp4" --codec h264 --crf "$CRF" --scale "$SCALE" --concurrency 1 --gl=angle --timeout 180000 --frames "$START-$END" 2>&1 | tee -a render.log
       - uses: actions/upload-artifact@v4
         if: steps.gate.outputs.active == 'true'
         with:
