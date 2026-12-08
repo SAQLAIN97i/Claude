@@ -19,7 +19,7 @@ concurrency:
 env:
   CHUNKS: "6"
   TOTAL: "1905"
-  SCALE: "1.3333"
+  SCALE: "1"
   CRF: "16"
 
 jobs:
