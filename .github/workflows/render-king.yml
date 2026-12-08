@@ -1,0 +1,103 @@
+name: render-king
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/videos/king/**"
+      - "src/index-king.tsx"
+      - ".github/workflows/render-king.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-king
+  cancel-in-progress: true
+
+env:
+  CHUNKS: "6"
+  TOTAL: "1905"
+  SCALE: "1.3333"
+  CRF: "16"
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Ensure headless browser
+        run: npx remotion browser ensure
+      - name: Render chunk ${{ matrix.chunk }}
+        run: |
+          set -o pipefail
+          I=${{ matrix.chunk }}
+          N=$CHUNKS
+          START=$(( TOTAL * I / N ))
+          END=$(( TOTAL * (I + 1) / N - 1 ))
+          echo "chunk $I: frames $START-$END at scale $SCALE"
+          mkdir -p out
+          npx remotion render src/index-king.tsx KingShort "out/chunk_$I.mp4" \
+            --codec h264 --crf "$CRF" --scale "$SCALE" --concurrency 2 \
+            --gl=swangle --timeout 240000 --frames "$START-$END" 2>&1 | tee render_$I.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: out/chunk_${{ matrix.chunk }}.mp4
+          if-no-files-found: error
+          retention-days: 3
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          mkdir -p diagnostics
+          tail -c 12000 render_${{ matrix.chunk }}.log > diagnostics/king-chunk-${{ matrix.chunk }}-error.txt 2>/dev/null || echo "no log" > diagnostics/king-chunk-${{ matrix.chunk }}-error.txt
+          git config user.name render-bot
+          git config user.email render-bot@users.noreply.github.com
+          git add diagnostics || true
+          git commit -m "diagnostics: king chunk ${{ matrix.chunk }} failed on run ${{ github.run_id }}" || true
+          git push || true
+
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+      - name: Join and mux the locked mix
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          : > list.txt
+          for f in $(ls chunks/chunk-*/*.mp4 | sort -t- -k2 -n); do echo "file '$PWD/$f'" >> list.txt; done
+          cat list.txt
+          ffmpeg -hide_banner -loglevel error -f concat -safe 0 -i list.txt -c copy out/video.mp4
+          ffmpeg -hide_banner -loglevel error -i out/video.mp4 -i assets/mix.flac -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k out/king-v3.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames,r_frame_rate -show_entries format=duration,size -of json out/king-v3.mp4 | tee probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: king-v3-film
+          path: |
+            out/king-v3.mp4
+            probe.json
+          retention-days: 14
+      - name: Publish a public release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: king-v3-${{ github.run_id }}
+          name: king-v3 ${{ github.run_id }}
+          files: out/king-v3.mp4
