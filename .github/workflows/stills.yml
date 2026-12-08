@@ -1,0 +1,50 @@
+name: stills
+
+# Renders single frames of a film as PNGs, for checking the look before an hour-long render.
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "film folder under templates/ of the template repo"
+        default: "bridge"
+      frames:
+        description: "comma-separated frame numbers"
+        default: "240,700,1500"
+
+permissions:
+  contents: read
+
+env:
+  FILM: ${{ github.event.inputs.film || 'bridge' }}
+  FRAMES: ${{ github.event.inputs.frames || '240,700,1500' }}
+  COMP_ID: BridgeShort
+
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Copy film source from the template repo
+        run: node scripts/prepare.mjs "$FILM"
+      - name: Ensure headless browser
+        run: npx remotion browser ensure
+      - name: Render stills
+        run: |
+          set -o pipefail
+          mkdir -p out
+          for f in $(echo "$FRAMES" | tr ',' ' '); do
+            echo "still frame $f"
+            npx remotion still src/index.ts "$COMP_ID" "out/frame_$f.png" --frame "$f" --scale 1 --gl=angle --timeout 180000 2>&1 | tail -5
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: out/frame_*.png
+          if-no-files-found: error
+          retention-days: 30
