@@ -1,0 +1,160 @@
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "film folder under templates/ of the template repo"
+        default: "bridge"
+      quality:
+        description: "preview = half size; full = 1440x2560 master"
+        type: choice
+        options: [preview, full]
+        default: preview
+      chunks:
+        description: "number of parallel render jobs (1-6)"
+        default: "4"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/render.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FILM: ${{ github.event.inputs.film || 'bridge' }}
+  QUALITY: ${{ github.event.inputs.quality || 'preview' }}
+  CHUNKS: ${{ github.event.inputs.chunks || '4' }}
+  COMP_ID: BridgeShort
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      total: ${{ steps.meta.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund 2>&1 | tee install.log
+      - name: Copy film source from the template repo
+        run: node scripts/prepare.mjs "$FILM" 2>&1 | tee prepare.log
+      - name: Resolve total frames
+        id: meta
+        run: |
+          set -euo pipefail
+          TOTAL=$(grep -oP 'export const TOTAL\s*=\s*\K[0-9]+' "src/videos/$FILM/story.ts" | head -1 || true)
+          if [ -z "${TOTAL:-}" ]; then TOTAL=2010; fi
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "total frames: $TOTAL, chunks: $CHUNKS, quality: $QUALITY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prepare-logs
+          path: "*.log"
+          if-no-files-found: ignore
+          retention-days: 7
+
+  render:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gate unused chunk slots
+        id: gate
+        run: |
+          if [ "${{ matrix.chunk }}" -lt "$CHUNKS" ]; then echo "active=true" >> "$GITHUB_OUTPUT"; else echo "active=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Install dependencies
+        if: steps.gate.outputs.active == 'true'
+        run: npm install --no-audit --no-fund
+      - name: Copy film source from the template repo
+        if: steps.gate.outputs.active == 'true'
+        run: node scripts/prepare.mjs "$FILM"
+      - name: Ensure headless browser
+        if: steps.gate.outputs.active == 'true'
+        run: npx remotion browser ensure
+      - name: Render chunk ${{ matrix.chunk }}
+        if: steps.gate.outputs.active == 'true'
+        run: |
+          set -o pipefail
+          TOTAL=${{ needs.prepare.outputs.total }}
+          I=${{ matrix.chunk }}
+          N=$CHUNKS
+          START=$(( TOTAL * I / N ))
+          END=$(( TOTAL * (I + 1) / N - 1 ))
+          if [ "$QUALITY" = "full" ]; then SCALE=1.3333; CRF=16; else SCALE=0.5; CRF=24; fi
+          echo "chunk $I: frames $START-$END at scale $SCALE"
+          mkdir -p out
+          npx remotion render src/index.ts "$COMP_ID" "out/chunk_$I.mp4" --codec h264 --crf "$CRF" --scale "$SCALE" --concurrency 2 --frames "$START-$END" 2>&1 | tee -a render.log
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.active == 'true'
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: out/chunk_${{ matrix.chunk }}.mp4
+          if-no-files-found: error
+          retention-days: 7
+      - name: Report failure into the repo
+        if: failure() && steps.gate.outputs.active == 'true'
+        run: |
+          mkdir -p diagnostics
+          tail -c 12000 render.log > "diagnostics/chunk-${{ matrix.chunk }}-error.txt" 2>/dev/null || echo "no render log" > "diagnostics/chunk-${{ matrix.chunk }}-error.txt"
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git add diagnostics
+          git commit -m "diagnostics: chunk ${{ matrix.chunk }} failed on run ${{ github.run_id }}" || true
+          git push || true
+
+  join:
+    needs: [prepare, render]
+    if: always() && needs.render.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+      - name: Join chunks and verify
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          : > list.txt
+          for f in $(ls chunks/chunk-*/*.mp4 | sort -t- -k2 -n); do echo "file '$PWD/$f'" >> list.txt; done
+          cat list.txt
+          ffmpeg -hide_banner -loglevel error -f concat -safe 0 -i list.txt -c copy out/film.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames,r_frame_rate -show_entries format=duration,size -of json out/film.mp4 | tee probe.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: film-${{ env.QUALITY }}
+          path: |
+            out/film.mp4
+            probe.json
+          retention-days: 30
+      - name: Report join failure into the repo
+        if: failure()
+        run: |
+          mkdir -p diagnostics
+          { echo "join failed on run ${{ github.run_id }}"; ls -R chunks || true; } > diagnostics/join-error.txt
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git add diagnostics
+          git commit -m "diagnostics: join failed on run ${{ github.run_id }}" || true
+          git push || true
